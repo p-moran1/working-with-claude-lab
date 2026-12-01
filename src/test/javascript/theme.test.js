@@ -136,3 +136,40 @@ describe('AC-4: dark by default, OS setting ignored', () => {
     expect(readIndexHtml()).toMatch(/<html[^>]*\sdata-theme="dark"/);
   });
 });
+
+describe('no flash of the wrong theme', () => {
+  function headScript() {
+    const head = readIndexHtml().match(/<head>([\s\S]*?)<\/head>/)[1];
+    const m = head.match(/<script>([\s\S]*?)<\/script>/);
+    return m && m[1];
+  }
+
+  function runHeadScript() {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    new Function(headScript())();
+  }
+
+  test('index.html has an inline script in <head>', () => {
+    expect(headScript()).toBeTruthy();
+  });
+
+  test('it applies a stored light choice before app.js runs', () => {
+    localStorage.setItem(KEY, 'light');
+    runHeadScript();
+    expect(theme()).toBe('light');
+  });
+
+  test('it leaves dark when nothing or something invalid is stored', () => {
+    runHeadScript();
+    expect(theme()).toBe('dark');
+    localStorage.setItem(KEY, 'purple');
+    runHeadScript();
+    expect(theme()).toBe('dark');
+  });
+
+  test('it does not throw when localStorage is unavailable', () => {
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied'); });
+    expect(runHeadScript).not.toThrow();
+    expect(theme()).toBe('dark');
+  });
+});
