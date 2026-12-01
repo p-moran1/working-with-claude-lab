@@ -26,6 +26,7 @@ const REGISTERED_IDS = [
   'preset-7',
   'preset-30',
   'preset-90',
+  'theme-toggle',
   'status-line',
   'kpis',
   'kpi-on-time',
@@ -160,6 +161,8 @@ function createFakeApi(overrides) {
  * Returns { app, api, document, module } once the initial load has finished.
  */
 async function loadApp(overrides) {
+  document.documentElement.removeAttribute('data-theme');
+
   const html = readIndexHtml();
   const bodyMatch = html.match(/<body>([\s\S]*)<\/body>/);
   document.body.innerHTML = bodyMatch[1].replace(/<script[^>]*><\/script>/g, '');

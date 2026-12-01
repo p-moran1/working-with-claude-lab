@@ -125,6 +125,35 @@
       vendors: document.getElementById('vendors-list')
     };
 
+    var THEME_KEY = 'ops-theme';
+    var DEFAULT_THEME = 'dark';
+    var themeToggle = document.getElementById('theme-toggle');
+
+    function readTheme() {
+      try {
+        var stored = window.localStorage.getItem(THEME_KEY);
+        return stored === 'light' || stored === 'dark' ? stored : DEFAULT_THEME;
+      } catch (e) {
+        return DEFAULT_THEME;
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+    }
+
+    applyTheme(readTheme());
+    themeToggle.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        window.localStorage.setItem(THEME_KEY, next);
+      } catch (e) {
+        /* storage unavailable: the choice lasts for this page view only */
+      }
+    });
+
     var state = {
       today: null,
       from: null,
