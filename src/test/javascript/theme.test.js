@@ -13,7 +13,6 @@ afterEach(() => {
   jest.restoreAllMocks();
   localStorage.clear();
   delete window.matchMedia;
-  jest.restoreAllMocks();
 });
 
 describe('AC-1: toggle button', () => {
